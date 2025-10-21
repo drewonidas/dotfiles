@@ -1,0 +1,14 @@
+neovim
+gcc
+wl-clipboard
+make
+ttf-0xproto-nerd
+unzip
+zip
+nvm
+tmux
+steam
+goverlay
+gamemode
+corectrl
+mangohud
