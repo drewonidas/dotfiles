@@ -22,6 +22,7 @@ return {
       { 'mason-org/mason.nvim', opts = {} },
       'mason-org/mason-lspconfig.nvim',
       'WhoIsSethDaniel/mason-tool-installer.nvim',
+      'nvim-java/nvim-java',
 
       -- Useful status updates for LSP.
       { 'j-hui/fidget.nvim', opts = {} },
@@ -232,6 +233,83 @@ return {
               },
               -- You can toggle below to ignore Lua_LS's noisy `missing-fields` warnings
               -- diagnostics = { disable = { 'missing-fields' } },
+            },
+          },
+        },
+        html = {},
+      }
+
+      local javaAdapter = require 'java'
+
+      javaAdapter.setup {
+        jdk = {
+          auto_install = false,
+        },
+      }
+
+      vim.api.nvim_create_autocmd('LspAttach', {
+        pattern = { '*.java' },
+        callback = function()
+          -- Java main keymap
+          vim.keymap.set('n', '<leader>jr', function()
+            javaAdapter.runner.built_in.run_app {}
+          end, { desc = 'Run Java application/class' })
+
+          vim.keymap.set('n', '<leader>js', function()
+            javaAdapter.runner.built_in.stop_app()
+          end, { desc = 'Stop running application/class' })
+
+          vim.keymap.set('n', '<leader>jl', function()
+            javaAdapter.runner.built_in.toggle_logs()
+          end, { desc = 'Toggle between show & hide runner log window' })
+
+          vim.keymap.set('n', '<leader>jb', function()
+            javaAdapter.build.build_workspace()
+          end, { desc = 'Full workspace build' })
+
+          vim.keymap.set('n', '<leader>jc', function()
+            javaAdapter.build.clean_workspace()
+          end, { desc = 'Clear workspace cache' })
+
+          -- unit testing
+          vim.keymap.set('n', '<leader>jtR', function()
+            javaAdapter.test.run_current_class()
+          end, { desc = 'Run current test class' })
+
+          vim.keymap.set('n', '<leader>jtD', function()
+            javaAdapter.test.debug_current_class()
+          end, { desc = 'Debug current test class' })
+
+          vim.keymap.set('n', '<leader>jtr', function()
+            javaAdapter.test.run_current_method()
+          end, { desc = 'Debug current test method' })
+
+          vim.keymap.set('n', '<leader>jtd', function()
+            javaAdapter.test.debug_current_method()
+          end, { desc = 'Debug current test method' })
+
+          vim.keymap.set('n', '<leader>jtv', function()
+            javaAdapter.test.view_last_report()
+          end, { desc = 'View report' })
+        end,
+      })
+
+      require('lspconfig').jdtls.setup {
+        settings = {
+          java = {
+            configuration = {
+              runtimes = {
+                {
+                  name = 'JavaSE-17',
+                  path = '~/.sdkman/candidates/java/17.0.17-tem',
+                  default = true,
+                },
+                {
+                  name = 'JavaSE-21',
+                  path = '~/.sdkman/candidates/java/21.0.8-tem',
+                  default = false,
+                },
+              },
             },
           },
         },
